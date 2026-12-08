@@ -42,16 +42,10 @@
             animation: fall linear infinite;
         }
         @keyframes fall {
-            0% {
-                transform: translateY(-20px) translateX(0) rotate(0deg);
-                opacity: 0;
-            }
-            10% { opacity: 0.85; }
-            90% { opacity: 0.7; }
-            100% {
-                transform: translateY(105vh) translateX(25px) rotate(360deg);
-                opacity: 0;
-            }
+            0%   { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+            10%  { opacity: 0.85; }
+            90%  { opacity: 0.7; }
+            100% { transform: translateY(105vh) translateX(25px) rotate(360deg); opacity: 0; }
         }
 
         .wrapper {
@@ -94,6 +88,7 @@
             line-height: 1.5;
         }
 
+        /* --- CARTE PHOTO --- */
         .photo-card {
             background:
                 radial-gradient(circle at top right, rgba(212, 163, 89, 0.14), transparent 60%),
@@ -101,7 +96,7 @@
             border: 2px solid #d4a359;
             border-radius: 22px;
             padding: 16px 16px 20px;
-            margin-bottom: 22px;
+            margin-bottom: 24px;
             box-shadow:
                 0 20px 50px rgba(0, 0, 0, 0.85),
                 0 0 25px rgba(212, 163, 89, 0.18),
@@ -109,7 +104,15 @@
             position: relative;
         }
 
-        /* --- CONTENEUR PHOTO AVEC FLOUTAGE --- */
+        .collection-header {
+            font-family: 'Cinzel', serif;
+            color: #ffdf9e;
+            font-size: 1.02rem;
+            margin-bottom: 12px;
+            letter-spacing: 0.4px;
+        }
+
+        /* --- CONTENEUR PHOTO SIMPLE SANS ZOOM --- */
         .blur-wrapper {
             position: relative;
             border-radius: 14px;
@@ -117,38 +120,128 @@
             border: 1px solid rgba(212, 163, 89, 0.6);
             margin-bottom: 12px;
             cursor: pointer;
-            background: #1a0e05;
+            background: #140905;
         }
 
         .blur-wrapper img {
             width: 100%;
+            height: auto;
+            max-height: 75vh;
             display: block;
-            object-fit: cover;
+            object-fit: contain;
             filter: blur(24px) brightness(0.65);
-            transform: scale(1.08);
-            transition: filter 0.65s ease, transform 0.65s ease;
+            transition: filter 0.65s ease;
             user-select: none;
             -webkit-user-select: none;
         }
 
         .blur-wrapper.revealed img {
             filter: blur(0) brightness(1);
-            transform: scale(1);
         }
 
+        /* --- CARROUSEL MULTI-PHOTOS SANS ZOOM --- */
+        .carousel-wrapper {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 163, 89, 0.6);
+            margin-bottom: 12px;
+            background: #140905;
+        }
+
+        .carousel-track {
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            filter: blur(24px) brightness(0.65);
+            transition: filter 0.65s ease;
+            pointer-events: none;
+        }
+
+        .carousel-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .carousel-wrapper.revealed .carousel-track {
+            filter: blur(0) brightness(1);
+            pointer-events: auto;
+        }
+
+        .carousel-track img {
+            flex: 0 0 100%;
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            object-fit: contain;
+            scroll-snap-align: start;
+            display: block;
+            user-select: none;
+        }
+
+        /* Badge compteur "1 / 5" + flèches */
+        .carousel-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 4;
+            background: rgba(20, 10, 6, 0.8);
+            border: 1px solid #d4a359;
+            color: #ffdf9e;
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+        .carousel-wrapper.revealed .carousel-badge {
+            opacity: 1;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 4;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid #d4a359;
+            background: rgba(26, 14, 5, 0.78);
+            color: #ffdf9e;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .carousel-wrapper.revealed .carousel-nav {
+            display: flex;
+        }
+        .carousel-nav.prev { left: 8px; }
+        .carousel-nav.next { right: 8px; }
+
+        /* --- OVERLAY DE RÉVÉLATION --- */
         .reveal-overlay {
             position: absolute;
             inset: 0;
+            z-index: 5;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             padding: 16px;
             background: rgba(20, 10, 6, 0.35);
+            cursor: pointer;
             transition: opacity 0.45s ease;
         }
 
-        .blur-wrapper.revealed .reveal-overlay {
+        .blur-wrapper.revealed .reveal-overlay,
+        .carousel-wrapper.revealed .reveal-overlay {
             opacity: 0;
             pointer-events: none;
         }
@@ -161,7 +254,7 @@
             border-radius: 25px;
             font-family: 'Cinzel', serif;
             font-weight: 700;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             letter-spacing: 0.4px;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
         }
@@ -179,6 +272,23 @@
             font-size: 1.15rem;
             font-style: italic;
             line-height: 1.5;
+        }
+
+        /* Petit bouton discret pour re-flouter un carrousel */
+        .btn-relock {
+            display: none;
+            margin-top: 8px;
+            background: transparent;
+            border: 1px solid rgba(212, 163, 89, 0.45);
+            color: #d6c3b0;
+            padding: 4px 14px;
+            border-radius: 15px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+        .photo-card.is-open .btn-relock {
+            display: inline-block;
         }
 
         .btn-back {
@@ -213,11 +323,11 @@
             <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
                 <img src="nous1 (9).jpg" alt="Photo 1">
                 <div class="reveal-overlay">
-                    <span class="reveal-pill">Toucher pour révéler </span>
+                    <span class="reveal-pill">Toucher pour révéler ✨</span>
                     <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
                 </div>
             </div>
-            <p class="photo-caption">« ça c'est moi tout petit »</p>
+            <p class="photo-caption">« Ça c'est moi tout petit »</p>
         </div>
 
         <!-- Photo 2 -->
@@ -225,38 +335,41 @@
             <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
                 <img src="nous1 (13).jpg" alt="Photo 2">
                 <div class="reveal-overlay">
-                    <span class="reveal-pill">Toucher pour révéler</span>
+                    <span class="reveal-pill">Toucher pour révéler ✨</span>
                     <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
                 </div>
             </div>
-            <p class="photo-caption">« ça c'est moi un peu moins petit »</p>
+            <p class="photo-caption">« Ça c'est moi un peu moins petit »</p>
         </div>
+
         <!-- Photo 3 -->
         <div class="photo-card">
             <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
-                <img src="nous1 (4).jpg" alt="Photo 2">
+                <img src="nous1 (4).jpg" alt="Photo 3">
                 <div class="reveal-overlay">
-                    <span class="reveal-pill">Toucher pour révéler</span>
+                    <span class="reveal-pill">Toucher pour révéler ✨</span>
                     <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
                 </div>
             </div>
-            <p class="photo-caption">« sur celle là, je suis plus grand, légèrement »</p>
+            <p class="photo-caption">« Sur celle-là, je suis plus grand, légèrement »</p>
         </div>
+
         <!-- Photo 4 -->
         <div class="photo-card">
             <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
-                <img src="nous1 (37).jpg" alt="Photo 2">
+                <img src="nous1 (37).jpg" alt="Photo 4">
                 <div class="reveal-overlay">
                     <span class="reveal-pill">Toucher pour révéler 🔥</span>
                     <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
                 </div>
             </div>
-            <p class="photo-caption">« une autre version de moi petit »</p>
+            <p class="photo-caption">« Une autre version de moi petit »</p>
         </div>
-<!-- Photo 5 -->
+
+        <!-- Photo 5 -->
         <div class="photo-card">
             <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
-                <img src="nous1 (1).jpg" alt="Photo 2">
+                <img src="nous1 (1).jpg" alt="Photo 5">
                 <div class="reveal-overlay">
                     <span class="reveal-pill">Toucher pour révéler 🔥</span>
                     <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
@@ -264,61 +377,135 @@
             </div>
             <p class="photo-caption">« Comment je souris quand je te vois »</p>
         </div>
-<!-- Photo 6 -->
+
+        <!-- Photo 6 -->
         <div class="photo-card">
             <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
-                <img src="nous1 (5).jpg" alt="Photo 2">
+                <img src="nous1 (5).jpg" alt="Photo 6">
                 <div class="reveal-overlay">
                     <span class="reveal-pill">Toucher pour révéler 🔥</span>
                     <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
                 </div>
             </div>
-            <p class="photo-caption">« oula, euh, je ne sais pas ce qu'elle fait là celle là »</p>
+            <p class="photo-caption">« Oula, euh, je ne sais pas ce qu'elle fait là celle-là »</p>
         </div>
-<!-- Photo 7 -->
+
+        <!-- Photo 7 -->
         <div class="photo-card">
             <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
-                <img src="nous1 (4).jpg" alt="Photo 2">
+                <img src="nous1 (4).jpg" alt="Photo 7">
                 <div class="reveal-overlay">
                     <span class="reveal-pill">Toucher pour révéler 🔥</span>
                     <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
                 </div>
             </div>
-            <p class="photo-caption">« celle là date de cet été je crois »</p>
+            <p class="photo-caption">« Celle-là date de cet été je crois »</p>
         </div>
-<!-- Photo 8 -->
+
+        <!-- Collection 8 : Bad Bunny (3 photos en carrousel) -->
         <div class="photo-card">
-            <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
-                <img src="nous1 (4).jpg" alt="Photo 2">
-                <div class="reveal-overlay">
-                    <span class="reveal-pill">Toucher pour révéler 🔥</span>
-                    <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
+            <div class="collection-header">✨ Début du défilé : Collection Bad Bunny</div>
+            <div class="carousel-wrapper">
+                <span class="carousel-badge">1 / 3</span>
+                <button class="carousel-nav prev" onclick="deplacerCarrousel(this, -1)">‹</button>
+                <button class="carousel-nav next" onclick="deplacerCarrousel(this, 1)">›</button>
+                <div class="carousel-track">
+                    <img src="badbunny1.jpg" alt="Bad Bunny 1">
+                    <img src="badbunny2.jpg" alt="Bad Bunny 2">
+                    <img src="badbunny3.jpg" alt="Bad Bunny 3">
+                </div>
+                <div class="reveal-overlay" onclick="ouvrirCarrousel(this)">
+                    <span class="reveal-pill">Toucher pour révéler (3 photos) 🔥</span>
+                    <span class="reveal-hint">Faites glisser pour voir le défilé</span>
                 </div>
             </div>
-            <p class="photo-caption">« Bon, là j'avoue que je suis coupable... »</p>
+            <button class="btn-relock" onclick="fermerCarrousel(this)">🔒 Re-flouter la collection</button>
         </div>
-        <!-- Photo 9 -->
+
+        <!-- Collection 9 : Serviette (2 photos en carrousel) -->
         <div class="photo-card">
-            <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
-                <img src="nous1 (4).jpg" alt="Photo 2">
-                <div class="reveal-overlay">
-                    <span class="reveal-pill">Toucher pour révéler 🔥</span>
-                    <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
+            <div class="collection-header">✨ Collection Serviette</div>
+            <div class="carousel-wrapper">
+                <span class="carousel-badge">1 / 2</span>
+                <button class="carousel-nav prev" onclick="deplacerCarrousel(this, -1)">‹</button>
+                <button class="carousel-nav next" onclick="deplacerCarrousel(this, 1)">›</button>
+                <div class="carousel-track">
+                    <img src="serviette1.jpg" alt="Serviette 1">
+                    <img src="serviette2.jpg" alt="Serviette 2">
+                </div>
+                <div class="reveal-overlay" onclick="ouvrirCarrousel(this)">
+                    <span class="reveal-pill">Toucher pour révéler (2 photos) 🔥</span>
+                    <span class="reveal-hint">Faites glisser pour voir la suite</span>
                 </div>
             </div>
-            <p class="photo-caption">« Peut-être que sur celle-ci aussi... »</p>
+            <button class="btn-relock" onclick="fermerCarrousel(this)">🔒 Re-flouter la collection</button>
         </div>
-        <!-- Photo 10 -->
+
+        <!-- Collection 10 : Chemise préférée (5 photos en carrousel) -->
         <div class="photo-card">
-            <div class="blur-wrapper" onclick="this.classList.toggle('revealed')">
-                <img src="nous1 (4).jpg" alt="Photo 2">
-                <div class="reveal-overlay">
-                    <span class="reveal-pill">Toucher pour révéler 🔥</span>
-                    <span class="reveal-hint">(Appuyez à nouveau pour reflouter)</span>
+            <div class="collection-header">✨ Collection votre chemise préférée</div>
+            <div class="carousel-wrapper">
+                <span class="carousel-badge">1 / 5</span>
+                <button class="carousel-nav prev" onclick="deplacerCarrousel(this, -1)">‹</button>
+                <button class="carousel-nav next" onclick="deplacerCarrousel(this, 1)">›</button>
+                <div class="carousel-track">
+                    <img src="chem1.jpg" alt="Chemise 1">
+                    <img src="chem2.jpg" alt="Chemise 2">
+                    <img src="chem3.jpg" alt="Chemise 3">
+                    <img src="chem4.jpg" alt="Chemise 4">
+                    <img src="chem5.jpg" alt="Chemise 5">
+                </div>
+                <div class="reveal-overlay" onclick="ouvrirCarrousel(this)">
+                    <span class="reveal-pill">Toucher pour révéler (5 photos) 🔥</span>
+                    <span class="reveal-hint">Faites glisser pour voir le défilé</span>
                 </div>
             </div>
-            <p class="photo-caption">« Je vous laisse là dessus Ma Dame »</p>
+            <button class="btn-relock" onclick="fermerCarrousel(this)">🔒 Re-flouter la collection</button>
         </div>
+
+        <!-- Collection 11 : Été / Volley (3 photos en carrousel) -->
+        <div class="photo-card">
+            <div class="collection-header">✨ Collection Été / Volley</div>
+            <div class="carousel-wrapper">
+                <span class="carousel-badge">1 / 3</span>
+                <button class="carousel-nav prev" onclick="deplacerCarrousel(this, -1)">‹</button>
+                <button class="carousel-nav next" onclick="deplacerCarrousel(this, 1)">›</button>
+                <div class="carousel-track">
+                    <img src="plage1.jpg" alt="Plage 1">
+                    <img src="plage2.jpg" alt="Plage 2">
+                    <img src="plage3.jpg" alt="Plage 3">
+                </div>
+                <div class="reveal-overlay" onclick="ouvrirCarrousel(this)">
+                    <span class="reveal-pill">Toucher pour révéler (3 photos) 🔥</span>
+                    <span class="reveal-hint">Faites glisser pour voir la suite</span>
+                </div>
+            </div>
+            <button class="btn-relock" onclick="fermerCarrousel(this)">🔒 Re-flouter la collection</button>
+        </div>
+
+        <!-- Collection 12 : Halloween (5 photos en carrousel) -->
+        <div class="photo-card">
+            <div class="collection-header">✨ Collection Halloween</div>
+            <div class="carousel-wrapper">
+                <span class="carousel-badge">1 / 5</span>
+                <button class="carousel-nav prev" onclick="deplacerCarrousel(this, -1)">‹</button>
+                <button class="carousel-nav next" onclick="deplacerCarrousel(this, 1)">›</button>
+                <div class="carousel-track">
+                    <img src="mili1.jpg" alt="Halloween 1">
+                    <img src="mili2.jpg" alt="Halloween 2">
+                    <img src="mili3.jpg" alt="Halloween 3">
+                    <img src="mili4.jpg" alt="Halloween 4">
+                    <img src="mili5.jpg" alt="Halloween 5">
+                </div>
+                <div class="reveal-overlay" onclick="ouvrirCarrousel(this)">
+                    <span class="reveal-pill">Toucher pour révéler (5 photos) 🔥</span>
+                    <span class="reveal-hint">Faites glisser pour voir le final</span>
+                </div>
+            </div>
+            <p class="photo-caption">« Fin du défilé »</p>
+            <button class="btn-relock" onclick="fermerCarrousel(this)">🔒 Re-flouter la collection</button>
+        </div>
+
         <a href="index.html" class="btn-back">← Retourner à l'immeuble</a>
     </div>
 
@@ -340,6 +527,41 @@
             }
         }
         creerNeige();
+
+        // Ouvre un carrousel de collection
+        function ouvrirCarrousel(overlay) {
+            const wrapper = overlay.closest('.carousel-wrapper');
+            const card = overlay.closest('.photo-card');
+            wrapper.classList.add('revealed');
+            card.classList.add('is-open');
+        }
+
+        // Re-floute un carrousel de collection
+        function fermerCarrousel(btn) {
+            const card = btn.closest('.photo-card');
+            const wrapper = card.querySelector('.carousel-wrapper');
+            wrapper.classList.remove('revealed');
+            card.classList.remove('is-open');
+        }
+
+        // Navigation flèches gauche/droite
+        function deplacerCarrousel(btn, direction) {
+            const wrapper = btn.closest('.carousel-wrapper');
+            const track = wrapper.querySelector('.carousel-track');
+            track.scrollBy({ left: direction * track.clientWidth, behavior: 'smooth' });
+        }
+
+        // Met à jour automatiquement le compteur "1 / 5" quand elle swipe
+        document.querySelectorAll('.carousel-track').forEach(track => {
+            const wrapper = track.closest('.carousel-wrapper');
+            const badge = wrapper.querySelector('.carousel-badge');
+            const total = track.querySelectorAll('img').length;
+
+            track.addEventListener('scroll', () => {
+                const index = Math.round(track.scrollLeft / track.clientWidth) + 1;
+                badge.innerText = `${index} / ${total}`;
+            });
+        });
     </script>
 </body>
 </html>
